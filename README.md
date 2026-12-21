@@ -4,8 +4,9 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 
 | Router | Board name | Status |
 | --- | --- | --- |
-| Cudy WR3000H v1 | `cudy_wr3000h-v1` | Builds, not tested on hardware |
-| Cudy M3000 v1/v2 (one image for the Realtek and Motorcomm YT8821 versions) | `cudy_m3000-v1` | Builds, not tested on hardware |
+| Cudy WR3000H v1 | `cudy_wr3000h-v1` | Tested on hardware |
+| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v1` | Tested on hardware |
+| Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` (same image) | Not tested on hardware |
 
 > [!CAUTION]
 > A U-Boot that does not start can only be repaired over a 3.3 V UART. Test the image over UART before writing it to flash.
