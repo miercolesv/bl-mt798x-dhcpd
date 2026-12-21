@@ -5,7 +5,7 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 | Router | Board name | U-Boot | Status |
 | --- | --- | --- | --- |
 | Cudy WR3000H v1 | `cudy_wr3000h-v1` | 2025.07 | Tested on hardware |
-| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v2-yt8821` | 2025.07 | Not tested on hardware |
+| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v2-yt8821` | 2025.07 | Tested on hardware |
 | Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` | 2025.07 | Not tested on hardware |
 | Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1` | 2026.10 | Not tested on hardware |
 
