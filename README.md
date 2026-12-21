@@ -1,3 +1,70 @@
+# U-Boot with web recovery for the Cudy WR3000H v1 and M3000
+
+This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd) adds two Cudy routers. Everything else is unchanged, and the original README follows this section.
+
+| Router | Board name | Status |
+| --- | --- | --- |
+| Cudy WR3000H v1 | `cudy_wr3000h-v1` | Builds, not tested on hardware |
+| Cudy M3000 v1/v2 (one image for the Realtek and Motorcomm YT8821 versions) | `cudy_m3000-v1` | Builds, not tested on hardware |
+
+> [!CAUTION]
+> A U-Boot that does not start can only be repaired over a 3.3 V UART. Test the image over UART before writing it to flash.
+
+## Requirements
+
+- The router already runs OpenWrt with the **OpenWrt U-Boot layout** (`*-ubootmod` images). These images are not for the stock Cudy layout.
+- The BL2 already on the router stays in place, including a `cudy-ddr3` BL2 from OpenWrt with a changed CPU clock. Do not flash the generic overclocked BL2 profiles from this repository on these routers: they look for U-Boot at the wrong flash offset.
+
+## Build
+
+Install the packages listed under [Prepare](#prepare), then run:
+
+```bash
+tools/cudy/build.sh
+```
+
+The images and their checksums are written to `output_cudy`. To build with GitHub Actions instead, run "FIP Build" with the board name as `MODEL`, `ubootmod` as `VARIANT`, `single_layout` as `EXTRA_OPTION`, and this fork and branch as `REPO_URL` and `REPO_BRANCH`.
+
+## Test over UART
+
+This loads U-Boot into RAM and does not replace the one in flash. `mt7981-ram-ddr3-bl2.bin` is in the OpenWrt release directory for `mediatek/filogic`.
+
+```bash
+mtk_uartboot -s /dev/ttyUSB0 --aarch64 -p mt7981-ram-ddr3-bl2.bin -f cudy_wr3000h-v1-recovery-uboot.fip
+```
+
+Check that the recovery page opens and that OpenWrt still boots.
+
+## Install from OpenWrt
+
+Back up every partition first, `Factory` and `bdinfo` above all. Copy the image to `/tmp`, check in `/proc/mtd` that `mtd4` is `FIP`, then run:
+
+```bash
+dd if=/dev/mtd4 of=/tmp/fip-backup.bin    # copy this to your computer
+apk add kmod-mtd-rw && insmod mtd-rw i_want_a_brick=1
+mtd -e FIP write /tmp/cudy_wr3000h-v1-recovery-uboot.fip FIP
+mtd verify /tmp/cudy_wr3000h-v1-recovery-uboot.fip FIP
+```
+
+To go back, write `fip-backup.bin` the same way.
+
+## Use the recovery page
+
+Hold reset for about 3 seconds at power-on, connect to a LAN port (on the M3000, not the 2.5G WAN port) and open `http://192.168.1.1`. The page also starts when the firmware fails to boot.
+
+Differences from OpenWrt's own U-Boot:
+
+- The web page replaces the automatic TFTP recovery.
+- Settings are stored in the `u-boot-env` partition, so `fw_setenv` in OpenWrt does not change them.
+
+## Files
+
+- `tools/cudy/build.sh`: builds and checks both images
+- `tools/cudy/check_fip.sh`: checks one image
+- `tools/cudy/gen_targets.py`: generates the board files from the WBR3000UAX v1 and TR3000 v1 targets
+
+---
+
 # ATF and u-boot for mt798x with DHCPD
 
 A modified version of hanwckf's U-Boot for MT798x by Yuzhii, with support for DHCPD and a beautiful web UI. (Builds available for versions 2025/SP1/SP2)
