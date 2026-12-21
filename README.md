@@ -1,12 +1,13 @@
-# U-Boot with web recovery for the Cudy WR3000H v1 and M3000
+# U-Boot with web recovery for the Cudy WR3000H v1, M3000 and TR3000 v1
 
-This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd) adds two Cudy routers. Everything else is unchanged, and the original README follows this section.
+This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd) adds images for three Cudy routers. Everything else is unchanged, and the original README follows this section.
 
-| Router | Board name | Status |
-| --- | --- | --- |
-| Cudy WR3000H v1 | `cudy_wr3000h-v1` | Tested on hardware |
-| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v1` | Tested on hardware |
-| Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` (same image) | Not tested on hardware |
+| Router | Board name | U-Boot | Status |
+| --- | --- | --- | --- |
+| Cudy WR3000H v1 | `cudy_wr3000h-v1` | 2025.07 | Tested on hardware |
+| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v1` | 2025.07 | Tested on hardware |
+| Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` (same image) | 2025.07 | Not tested on hardware |
+| Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1` | 2026.10 | Not tested on hardware |
 
 > [!CAUTION]
 > A U-Boot that does not start can only be repaired over a 3.3 V UART. Test the image over UART before writing it to flash.
@@ -14,6 +15,7 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 ## Requirements
 
 - The router already runs OpenWrt with the **OpenWrt U-Boot layout** (`*-ubootmod` images). These images are not for the stock Cudy layout.
+- The TR3000 image is only for the 128 MB flash version, not the 256 MB one.
 - The BL2 already on the router stays in place, including a `cudy-ddr3` BL2 from OpenWrt with a changed CPU clock. Do not flash the generic overclocked BL2 profiles from this repository on these routers: they look for U-Boot at the wrong flash offset.
 
 ## Build
@@ -21,10 +23,11 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 Install the packages listed under [Prepare](#prepare), then run:
 
 ```bash
-tools/cudy/build.sh
+tools/cudy/build.sh                    # WR3000H v1 and M3000
+tools/cudy/uboot-2026.10/build.sh      # TR3000 v1, also needs git, openssl and xxd
 ```
 
-The images and their checksums are written to `output_cudy`. To build with GitHub Actions instead, run "FIP Build" with the board name as `MODEL`, `ubootmod` as `VARIANT`, `single_layout` as `EXTRA_OPTION`, and this fork and branch as `REPO_URL` and `REPO_BRANCH`.
+The images and their checksums are written to `output_cudy`. The TR3000 build downloads a pinned commit of [uboot-airoha-mediatek](https://github.com/Yuzhii0718/uboot-airoha-mediatek), which is based on U-Boot 2026.10. To build the other two with GitHub Actions instead, run "FIP Build" with the board name as `MODEL`, `ubootmod` as `VARIANT`, `single_layout` as `EXTRA_OPTION`, and this fork and branch as `REPO_URL` and `REPO_BRANCH`.
 
 ## Test over UART
 
@@ -51,7 +54,7 @@ To go back, write `fip-backup.bin` the same way.
 
 ## Use the recovery page
 
-Hold reset for about 3 seconds at power-on, connect to a LAN port (on the M3000, not the 2.5G WAN port) and open `http://192.168.1.1`. The page also starts when the firmware fails to boot.
+Hold reset for about 5 seconds at power-on, connect to a LAN port (on the M3000 and TR3000, not the 2.5G WAN port) and open `http://192.168.1.1`. The page also starts when the firmware fails to boot.
 
 Differences from OpenWrt's own U-Boot:
 
@@ -60,9 +63,13 @@ Differences from OpenWrt's own U-Boot:
 
 ## Files
 
-- `tools/cudy/build.sh`: builds and checks both images
+- `tools/cudy/build.sh`: builds and checks the WR3000H and M3000 images
 - `tools/cudy/check_fip.sh`: checks one image
 - `tools/cudy/gen_targets.py`: generates the board files from the WBR3000UAX v1 and TR3000 v1 targets
+- `tools/cudy/uboot-2026.10/build.sh`: builds and checks the TR3000 image
+- `tools/cudy/uboot-2026.10/cudy_tr3000-v1.patch`: the TR3000 board files
+- `tools/cudy/uboot-2026.10/gen_board_files.py`: generates those board files
+- `tools/cudy/uboot-2026.10/test_boot_scripts.sh`: tests the TR3000 boot scripts on a computer
 
 ---
 
