@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Generate the Cudy WR3000H v1 and M3000 v1/v2 ubootmod targets.
+"""Generate the Cudy WR3000H v1, M3000 v1/v2 and M3000 v2 (YT8821) ubootmod targets.
 
 The WBR3000UAX v1 target is the base. The M3000 takes its Ethernet node from the
 TR3000 v1 target, because its LAN port uses the SoC's internal PHY.
@@ -44,6 +44,19 @@ LEDS = """\
 """
 
 
+# The YT8821 also answers at MDIO address 0, the address of the internal LAN PHY,
+# and breaks the LAN link check. It is kept in reset until Linux releases it.
+YT8821_HOG = """\
+&pio {
+	wan-phy-reset-hog {
+		gpio-hog;
+		gpios = <39 GPIO_ACTIVE_LOW>;
+		output-high;
+		line-name = "wan-phy-reset";
+	};
+"""
+
+
 def once(text, old, new):
     """Replace old with new, failing if old is not there exactly once."""
     if text.count(old) != 1:
@@ -58,7 +71,8 @@ def eth_node(text):
     return nodes[0]
 
 
-def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=False):
+def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=False,
+             hold_wan_phy=False):
     dts = (DTS / "mt7981-cudy-wbr3000uax-v1.dts").read_text()
     config = (FIT / "mt7981_cudy_wbr3000uax-v1_defconfig").read_text()
 
@@ -82,8 +96,13 @@ def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=F
         tr3000 = (DTS / "mt7981-cudy-tr3000-v1.dts").read_text()
         dts = once(dts, eth_node(dts), eth_node(tr3000))
 
+    config = config.replace("wbr3000uax-v1", slug)
+    if hold_wan_phy:
+        dts = once(dts, "&pio {\n", YT8821_HOG + "\n")
+        config += "CONFIG_GPIO_HOG=y\n"
+
     (DTS / f"mt7981-cudy-{slug}.dts").write_text(dts)
-    (FIT / f"mt7981_cudy_{slug}_defconfig").write_text(config.replace("wbr3000uax-v1", slug))
+    (FIT / f"mt7981_cudy_{slug}_defconfig").write_text(config)
     (ATF / f"mt7981_cudy_{slug}_defconfig").write_text(ATF_CONFIG)
     print(f"generated cudy_{slug}")
 
@@ -91,3 +110,5 @@ def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=F
 generate("wr3000h-v1", "Cudy WR3000H v1", "white:status", 5, "white:internet", 11)
 generate("m3000-v1", "Cudy M3000 v1/v2", "white:status", 10, "red:internet", 4,
          internal_phy=True)
+generate("m3000-v2-yt8821", "Cudy M3000 v2 with Motorcomm YT8821", "white:status", 10,
+         "red:internet", 4, internal_phy=True, hold_wan_phy=True)

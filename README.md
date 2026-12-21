@@ -5,8 +5,8 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 | Router | Board name | U-Boot | Status |
 | --- | --- | --- | --- |
 | Cudy WR3000H v1 | `cudy_wr3000h-v1` | 2025.07 | Tested on hardware |
-| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v1` | 2025.07 | Tested on hardware |
-| Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` (same image) | 2025.07 | Not tested on hardware |
+| Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v2-yt8821` | 2025.07 | Not tested on hardware |
+| Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` | 2025.07 | Not tested on hardware |
 | Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1` | 2026.10 | Not tested on hardware |
 
 > [!CAUTION]
@@ -15,6 +15,7 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 ## Requirements
 
 - The router already runs OpenWrt with the **OpenWrt U-Boot layout** (`*-ubootmod` images). These images are not for the stock Cudy layout.
+- Use the M3000 image that matches the WAN chip (`dmesg | grep -iE 'yt8821|rtl8221'`). With the `cudy_m3000-v1` image, the recovery page cannot be reached on a YT8821 router. The YT8821 image keeps the WAN chip in reset until OpenWrt starts, so the WAN port is off in recovery; it needs an OpenWrt image for the YT8821 version.
 - The TR3000 image is only for the 128 MB flash version, not the 256 MB one.
 - The BL2 already on the router stays in place, including a `cudy-ddr3` BL2 from OpenWrt with a changed CPU clock. Do not flash the generic overclocked BL2 profiles from this repository on these routers: they look for U-Boot at the wrong flash offset.
 
