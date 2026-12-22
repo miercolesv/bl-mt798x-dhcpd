@@ -12,7 +12,8 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd -P)
 cd "$root"
 
-for board in cudy_wr3000h-v1 cudy_m3000-v1 cudy_m3000-v2-yt8821; do
+for board in cudy_wr3000h-v1 cudy_m3000-v1 cudy_m3000-v2-yt8821 \
+	cudy_tr3000-v1-ubootmod; do
 	SOC=mt7981 BOARD=$board VERSION=2025 VARIANT=ubootmod MULTI_LAYOUT=0 COPY_BL2=0 ./build.sh
 	cp atf-20250711/build/mt7981/release/fip.bin "$out/$board-recovery-uboot.fip"
 	tools/cudy/check_fip.sh "$board" "$out/$board-recovery-uboot.fip"

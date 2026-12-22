@@ -7,7 +7,8 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 | Cudy WR3000H v1 | `cudy_wr3000h-v1` | 2025.07 | Tested on hardware |
 | Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v2-yt8821` | 2025.07 | Tested on hardware |
 | Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` | 2025.07 | Not tested on hardware |
-| Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1` | 2026.10 | Not tested on hardware |
+| Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1-ubootmod` | 2025.07 | Not tested on hardware |
+| Cudy TR3000 v1 with 128 MB flash | `cudy_tr3000-v1` | 2026.10 | **Does not work, do not use** |
 
 > [!CAUTION]
 > A U-Boot that does not start can only be repaired over a 3.3 V UART. Test the image over UART before writing it to flash.
@@ -24,11 +25,11 @@ This fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798
 Install the packages listed under [Prepare](#prepare), then run:
 
 ```bash
-tools/cudy/build.sh                    # WR3000H v1 and M3000
-tools/cudy/uboot-2026.10/build.sh      # TR3000 v1, also needs git, openssl and xxd
+tools/cudy/build.sh                    # all routers, U-Boot 2025.07
+tools/cudy/uboot-2026.10/build.sh      # TR3000 v1, U-Boot 2026.10 (not working yet), also needs git, openssl and xxd
 ```
 
-The images and their checksums are written to `output_cudy`. The TR3000 build downloads a pinned commit of [uboot-airoha-mediatek](https://github.com/Yuzhii0718/uboot-airoha-mediatek), which is based on U-Boot 2026.10. To build the other two with GitHub Actions instead, run "FIP Build" with the board name as `MODEL`, `ubootmod` as `VARIANT`, `single_layout` as `EXTRA_OPTION`, and this fork and branch as `REPO_URL` and `REPO_BRANCH`.
+The images and their checksums are written to `output_cudy`. The 2026.10 build downloads a pinned commit of [uboot-airoha-mediatek](https://github.com/Yuzhii0718/uboot-airoha-mediatek), which is based on U-Boot 2026.10. To build the 2025.07 images with GitHub Actions instead, run "FIP Build" with the board name as `MODEL`, `ubootmod` as `VARIANT`, `single_layout` as `EXTRA_OPTION`, and this fork and branch as `REPO_URL` and `REPO_BRANCH`.
 
 ## Test over UART
 
@@ -64,10 +65,10 @@ Differences from OpenWrt's own U-Boot:
 
 ## Files
 
-- `tools/cudy/build.sh`: builds and checks the WR3000H and M3000 images
+- `tools/cudy/build.sh`: builds and checks the 2025.07 images
 - `tools/cudy/check_fip.sh`: checks one image
-- `tools/cudy/gen_targets.py`: generates the board files from the WBR3000UAX v1 and TR3000 v1 targets
-- `tools/cudy/uboot-2026.10/build.sh`: builds and checks the TR3000 image
+- `tools/cudy/gen_targets.py`: generates the 2025.07 board files from the WBR3000UAX v1 and TR3000 v1 targets
+- `tools/cudy/uboot-2026.10/build.sh`: builds and checks the 2026.10 TR3000 image
 - `tools/cudy/uboot-2026.10/cudy_tr3000-v1.patch`: the TR3000 board files
 - `tools/cudy/uboot-2026.10/gen_board_files.py`: generates those board files
 - `tools/cudy/uboot-2026.10/test_boot_scripts.sh`: tests the TR3000 boot scripts on a computer

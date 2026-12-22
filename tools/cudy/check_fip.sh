@@ -14,6 +14,7 @@ case "$board" in
 	cudy_wr3000h-v1) texts=("Cudy WR3000H v1" "$mtdparts" "failsafe.lan") ;;
 	cudy_m3000-v1)   texts=("Cudy M3000 v1/v2" "$mtdparts" "failsafe.lan") ;;
 	cudy_m3000-v2-yt8821) texts=("Cudy M3000 v2 with Motorcomm YT8821" "$mtdparts" "failsafe.lan" "wan-phy-reset") ;;
+	cudy_tr3000-v1-ubootmod) texts=("Cudy TR3000 v1" "U-Boot 2025.07" "$mtdparts" "failsafe.lan") ;;
 	cudy_tr3000-v1)  texts=("Cudy TR3000 v1" "U-Boot 2026.10" "btnchk_key=reset" "bdinfo") ;;
 	*) echo "unknown board: $board" >&2; exit 1 ;;
 esac

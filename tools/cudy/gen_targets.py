@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Generate the Cudy WR3000H v1, M3000 v1/v2 and M3000 v2 (YT8821) ubootmod targets.
+"""Generate the Cudy WR3000H v1, M3000 and TR3000 v1 ubootmod targets.
 
 The WBR3000UAX v1 target is the base. The M3000 takes its Ethernet node from the
 TR3000 v1 target, because its LAN port uses the SoC's internal PHY.
@@ -72,7 +72,7 @@ def eth_node(text):
 
 
 def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=False,
-             hold_wan_phy=False):
+             hold_wan_phy=False, ram_mb=256, wps=True):
     dts = (DTS / "mt7981-cudy-wbr3000uax-v1.dts").read_text()
     config = (FIT / "mt7981_cudy_wbr3000uax-v1_defconfig").read_text()
 
@@ -82,12 +82,18 @@ def generate(slug, model, blink, blink_gpio, system, system_gpio, internal_phy=F
     dts = once(dts, '\t\tu-boot,mmc-env-partition = "u-boot-env";\n', "")
     dts = once(dts, 'blink_led = "blue:status"', f'blink_led = "{blink}"')
     dts = once(dts, 'system_led = "red:lan"', f'system_led = "{system}"')
-    dts = once(dts, "0x40000000 0x20000000", "0x40000000 0x10000000")
+    dts = once(dts, "0x40000000 0x20000000", f"0x40000000 {ram_mb << 20:#x}")
 
     # Reset is GPIO 1 and WPS is GPIO 0, the reverse of the WBR3000UAX.
     dts = once(dts, "<&pio 0 GPIO_ACTIVE_LOW>", "<&pio RESET GPIO_ACTIVE_LOW>")
     dts = once(dts, "<&pio 1 GPIO_ACTIVE_LOW>", "<&pio 0 GPIO_ACTIVE_LOW>")
     dts = once(dts, "<&pio RESET GPIO_ACTIVE_LOW>", "<&pio 1 GPIO_ACTIVE_LOW>")
+
+    if not wps:
+        node = re.findall(r"\n\t\tbutton-wps \{.*?\n\t\t\};\n", dts, re.S)
+        if len(node) != 1:
+            raise SystemExit("expected one button-wps node")
+        dts = once(dts, node[0], "")
 
     start, end = dts.index("\tgpio-leds {"), dts.index("\tbl2_verify {")
     dts = dts[:start] + LEDS.format(blink=blink, blink_gpio=blink_gpio, system=system,
@@ -112,3 +118,9 @@ generate("m3000-v1", "Cudy M3000 v1/v2", "white:status", 10, "red:internet", 4,
          internal_phy=True)
 generate("m3000-v2-yt8821", "Cudy M3000 v2 with Motorcomm YT8821", "white:status", 10,
          "red:internet", 4, internal_phy=True, hold_wan_phy=True)
+# The upstream cudy_tr3000-v1 target stays as it is. It keeps its settings in UBI
+# and so also reads the ones that OpenWrt's U-Boot saved there; this one does not.
+# GPIO 0 is a slide switch on the TR3000. As a button it would look held down
+# and start the recovery page at every boot.
+generate("tr3000-v1-ubootmod", "Cudy TR3000 v1", "white:status", 10, "red:power", 11,
+         internal_phy=True, ram_mb=512, wps=False)
