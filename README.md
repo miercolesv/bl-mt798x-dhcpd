@@ -9,7 +9,7 @@ This is a Cudy-only fork of [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzh
 | Router | Board name | Status |
 | --- | --- | --- |
 | Cudy M3000 v2 with the Motorcomm YT8821 WAN chip | `cudy_m3000-v2-yt8821` | Works |
-| Cudy WR3000H v1 | `cudy_wr3000h-v1` | Boots OpenWrt, recovery page not confirmed yet |
+| Cudy WR3000H v1, with or without the YT8821 WAN chip | `cudy_wr3000h-v1` | Works |
 | Cudy M3000 v1/v2 with the Realtek WAN chip | `cudy_m3000-v1` | Not tested |
 
 **The Cudy TR3000 v1 has no working image yet. Do not flash one built from this repository.** Its board files are kept here for further work.
